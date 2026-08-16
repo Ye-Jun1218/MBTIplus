@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>성격 도감 — 너의 6글자 코드</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+  :root{
+    --ink:#100e13;
+    --ink-soft:#17141b;
+    --paper:#f6f1e7;
+    --paper-dim:#ece4d3;
+    --gold:#c9a468;
+    --gold-dim:#8f7548;
+    --wine:#8a4a56;
+    --wine-soft:#c98a94;
+    --text:#f1ece1;
+    --line: rgba(241,236,225,0.14);
+    --muted: rgba(241,236,225,0.52);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse 60% 40% at 50% -10%, rgba(201,164,104,0.10), transparent 60%),
+      radial-gradient(ellipse 50% 35% at 100% 100%, rgba(138,74,86,0.14), transparent 60%),
+      var(--ink);
+    color:var(--text);
+    font-family:'Noto Sans KR', sans-serif;
+    font-weight:300;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .mono{font-family:'IBM Plex Mono', monospace;}
+  .display{font-family:'Gowun Batang', serif; font-weight:700;}
+  h1,h2,h3,p{word-break:keep-all; overflow-wrap:break-word;}
+
+  html,body{height:100%;}
+  #app{
+    max-width:520px;
+    margin:0 auto;
+    min-height:100vh;
+    min-height:100dvh;
+    padding:22px 20px 28px;
+    display:flex;
+    flex-direction:column;
+  }
+
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.24em;
+    text-transform:uppercase;
+    color:var(--gold);
+    margin-bottom:14px;
+  }
+
+  .screen{display:none; flex:1; flex-direction:column; animation: fadeUp .55s cubic-bezier(.16,1,.3,1) both;}
+  .screen.active{display:flex;}
+  @keyframes fadeUp{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- INTRO ---------- */
+  #screen-intro{justify-content:center; text-align:center;}
+  .code-slot{
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:0;
+    margin:26px 0 32px;
+  }
+  .code-slot span{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    width:40px; height:54px;
+    background:transparent;
+    border-bottom:1px solid var(--line);
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:500;
+    font-size:25px;
+    color:var(--text);
+    letter-spacing:0.02em;
+  }
+  .code-slot span:nth-child(-n+4){ color:var(--gold); border-bottom-color:rgba(201,164,104,0.35); }
+  .code-slot span:nth-child(n+5){ color:var(--wine-soft); border-bottom-color:rgba(138,74,86,0.45); margin-left: 0; }
+  .code-slot span:nth-child(5){ margin-left:12px; }
+  .code-slot .code-divider{
+    width:6px; height:1px; background:var(--line); align-self:center; margin:0 2px;
+  }
+  h1.hero{
+    font-size:32px;
+    line-height:1.42;
+    margin:0 0 16px;
+    color:var(--paper);
+    font-weight:700;
+  }
+  .hero-sub{
+    color:var(--muted);
+    font-size:14.5px;
+    line-height:1.75;
+    margin:0 0 8px;
+    font-weight:300;
+  }
+  .hero-sub b{color:var(--gold); font-weight:500;}
+  .axis-chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+    margin:26px 0 36px;
+  }
+  .chip{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    padding:7px 12px;
+    border:1px solid var(--line);
+    border-radius:3px;
+    color:var(--muted);
+    background:rgba(241,236,225,0.02);
+    letter-spacing:0.02em;
+    cursor:pointer;
+    transition:border-color .18s ease, background .18s ease, color .18s ease;
+  }
+  .chip:active{transform:scale(0.97);}
+  .chip.active{
+    border-color:var(--gold);
+    background:rgba(201,164,104,0.1);
+    color:var(--paper);
+  }
+  .chip b{color:var(--gold); font-weight:600;}
+
+  .axis-detail{
+    max-height:0;
+    overflow:hidden;
+    transition:max-height .32s cubic-bezier(.16,1,.3,1), margin .32s ease;
+    text-align:left;
+  }
+  .axis-detail.open{
+    max-height:200px;
+    margin:0 0 20px;
+  }
+  .axis-detail-inner{
+    border:1px solid var(--line);
+    border-left:2px solid var(--gold);
+    border-radius:2px;
+    background:rgba(241,236,225,0.02);
+    padding:16px 18px;
+  }
+  .axis-detail-inner .ad-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.08em;
+    color:var(--gold);
+    margin-bottom:8px;
+  }
+  .axis-detail-inner .ad-body{
+    font-size:13px;
+    line-height:1.7;
+    color:var(--muted);
+    font-weight:300;
+  }
+  .axis-detail-inner .ad-body b{color:var(--wine-soft); font-weight:500;}
+
+  /* ---------- BUTTONS ---------- */
+  .btn{
+    appearance:none;
+    border:none;
+    cursor:pointer;
+    font-family:'Noto Sans KR', sans-serif;
+    font-weight:500;
+    font-size:15px;
+    letter-spacing:0.03em;
+    border-radius:2px;
+    padding:17px 20px;
+    width:100%;
+    transition:opacity .2s ease, transform .12s ease;
+  }
+  .btn-primary{
+    background:var(--gold);
+    color:var(--ink);
+  }
+  .btn-primary:active{transform:scale(0.985); opacity:0.9;}
+  .btn-ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid var(--line);
+    margin-top:10px;
+  }
+
+  /* ---------- LENGTH SELECT ---------- */
+  #screen-length h2{font-size:23px; margin:0 0 8px; color:var(--paper); font-weight:700;}
+  #screen-length .hero-sub{margin-bottom:28px;}
+  .len-option{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:14px;
+    border:1px solid var(--line);
+    background:rgba(241,236,225,0.02);
+    border-radius:3px;
+    padding:19px 20px;
+    margin-bottom:10px;
+    cursor:pointer;
+    transition:border-color .2s, background .2s;
+  }
+  .len-option:active{ background:rgba(201,164,104,0.05); }
+  .len-option.selected{
+    border-color:var(--gold);
+    background:rgba(201,164,104,0.07);
+  }
+  .len-option .len-name{font-weight:500; font-size:16px; margin-bottom:4px; color:var(--paper);}
+  .len-option .len-desc{font-size:12.5px; color:var(--muted); font-weight:300;}
+  .len-option .len-count{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:18px;
+    color:var(--gold-dim);
+    white-space:nowrap;
+  }
+  .len-option.selected .len-count{color:var(--gold);}
+
+  /* ---------- QUIZ ---------- */
+  .back-btn{
+    appearance:none;
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--muted);
+    width:32px; height:32px;
+    border-radius:2px;
+    font-size:15px;
+    line-height:1;
+    cursor:pointer;
+    flex-shrink:0;
+    transition:opacity .15s ease, border-color .15s ease;
+  }
+  .back-btn:active{background:rgba(201,164,104,0.08); border-color:var(--gold);}
+  .back-btn:disabled{opacity:0.25; pointer-events:none;}
+
+  .progress-wrap{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:22px;
+  }
+  .progress-track{
+    flex:1;
+    height:1px;
+    background:var(--line);
+    overflow:hidden;
+  }
+  .progress-fill{
+    height:100%;
+    background:var(--gold);
+    width:0%;
+    transition:width .4s cubic-bezier(.16,1,.3,1);
+  }
+  .progress-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--muted);
+    white-space:nowrap;
+  }
+  .axis-tag{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.16em;
+    text-transform:uppercase;
+    color:var(--wine-soft);
+    border:1px solid rgba(138,74,86,0.4);
+    border-radius:2px;
+    padding:4px 10px;
+    margin-bottom:16px;
+  }
+  .q-text{
+    font-size:17px;
+    line-height:1.5;
+    font-weight:500;
+    color:var(--paper);
+    margin:0 0 20px;
+  }
+  .choice{
+    display:block;
+    width:100%;
+    text-align:left;
+    background:rgba(241,236,225,0.02);
+    border:1px solid var(--line);
+    color:var(--text);
+    border-radius:3px;
+    padding:14px 16px;
+    font-size:13.5px;
+    font-weight:300;
+    line-height:1.45;
+    margin-bottom:9px;
+    cursor:pointer;
+    transition:transform .12s ease, border-color .12s ease, background .12s ease;
+  }
+  .choice:active{
+    transform:scale(0.98);
+    background:rgba(201,164,104,0.08);
+    border-color:var(--gold);
+  }
+
+  #screen-quiz{justify-content:center;}
+
+  /* ---------- LOADING ---------- */
+  #screen-loading{justify-content:center; align-items:center; text-align:center;}
+  .spin-code{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:34px;
+    font-weight:600;
+    color:var(--gold);
+    letter-spacing:0.1em;
+    margin-bottom:18px;
+  }
+
+  /* ---------- RESULT ---------- */
+  .card{
+    position:relative;
+    background:var(--paper);
+    color:var(--ink);
+    border-radius:4px;
+    padding:32px 26px 26px;
+    overflow:hidden;
+    margin-bottom:26px;
+    border:1px solid rgba(201,164,104,0.5);
+  }
+  .card::before{
+    content:"";
+    position:absolute;
+    top:0; left:0; right:0;
+    height:3px;
+    background:linear-gradient(90deg, var(--gold), var(--wine));
+  }
+  .card::after{
+    content:"";
+    position:absolute;
+    top:14px; right:14px;
+    width:34px; height:34px;
+    border:1px solid rgba(20,18,25,0.15);
+    border-radius:50%;
+  }
+  .rarity-badge{
+    display:inline-block;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    font-weight:600;
+    letter-spacing:0.12em;
+    padding:6px 12px;
+    border-radius:2px;
+    background:transparent;
+    border:1px solid var(--wine);
+    color:var(--wine);
+    margin-bottom:18px;
+    position:relative; z-index:1;
+  }
+  .card .code-big{
+    font-family:'IBM Plex Mono', monospace;
+    font-weight:600;
+    font-size:36px;
+    letter-spacing:0.04em;
+    margin:0 0 6px;
+    position:relative; z-index:1;
+    color:var(--ink);
+  }
+  .card .code-big .dash-part{ color:var(--wine); }
+  .card .type-name{
+    font-family:'Gowun Batang', serif;
+    font-weight:700;
+    font-size:24px;
+    margin:0 0 16px;
+    position:relative; z-index:1;
+    color:var(--ink);
+  }
+  .card .type-desc{
+    font-size:14px;
+    line-height:1.8;
+    color:#4a4238;
+    font-weight:400;
+    position:relative; z-index:1;
+    margin-bottom:22px;
+    padding-bottom:22px;
+    border-bottom:1px solid rgba(20,18,25,0.1);
+  }
+  .stat-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:1px;
+    background:rgba(20,18,25,0.08);
+    border:1px solid rgba(20,18,25,0.08);
+    position:relative; z-index:1;
+  }
+  .stat-box{
+    background:var(--paper);
+    padding:14px 15px;
+  }
+  .stat-box .stat-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.1em;
+    color:#8a806e;
+    margin-bottom:5px;
+    text-transform:uppercase;
+  }
+  .stat-box .stat-value{
+    font-size:14px;
+    font-weight:500;
+    line-height:1.45;
+    color:#2a251e;
+  }
+  .stat-box.full{grid-column:1 / -1;}
+
+  .axis-breakdown{
+    margin:0 0 26px;
+  }
+  .axis-row{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    margin-bottom:12px;
+    font-size:13px;
+  }
+  .axis-row .axis-id{
+    width:52px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--muted);
+    flex-shrink:0;
+  }
+  .axis-row .bar-track{
+    flex:1;
+    height:1px;
+    background:var(--line);
+    overflow:hidden;
+    display:flex;
+  }
+  .axis-row .bar-fill{
+    height:100%;
+    background:var(--gold);
+  }
+  .axis-row .axis-pct{
+    width:44px;
+    text-align:right;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11.5px;
+    color:var(--paper);
+    flex-shrink:0;
+  }
+
+  .group-badge{
+    display:flex;
+    align-items:center;
+    gap:16px;
+    margin-bottom:18px;
+  }
+  .group-emoji{
+    width:56px; height:56px;
+    border-radius:50%;
+    background:radial-gradient(circle at 30% 30%, rgba(201,164,104,0.25), rgba(138,74,86,0.15));
+    border:1px solid var(--line);
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px;
+    flex-shrink:0;
+  }
+  .group-label{
+    font-size:10px;
+    letter-spacing:0.2em;
+    color:var(--wine-soft);
+    margin-bottom:3px;
+  }
+  .group-name{
+    font-size:22px;
+    color:var(--paper);
+    font-weight:700;
+  }
+
+  .roast-box{
+    border:1px solid var(--line);
+    border-left:2px solid var(--wine);
+    border-radius:2px;
+    background:rgba(138,74,86,0.06);
+    padding:18px 20px;
+    margin-bottom:26px;
+  }
+  .roast-line{
+    font-size:13.5px;
+    line-height:1.85;
+    color:var(--text);
+    font-weight:300;
+    margin:0 0 10px;
+    padding-left:16px;
+    position:relative;
+  }
+  .roast-line:last-child{margin-bottom:0;}
+  .roast-line::before{
+    content:"·";
+    position:absolute; left:0; top:0;
+    color:var(--wine-soft);
+    font-weight:700;
+  }
+
+  .section-title{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.2em;
+    text-transform:uppercase;
+    color:var(--wine-soft);
+    margin:30px 0 14px;
+  }
+
+  .share-hint{
+    font-size:12px;
+    color:var(--muted);
+    text-align:center;
+    margin-top:16px;
+    line-height:1.7;
+    font-weight:300;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ===================== INTRO ===================== -->
+  <section id="screen-intro" class="screen active">
+    <div class="eyebrow">성격 도감 · PERSONALITY DEX</div>
+    <div class="code-slot" id="slot-anim">
+      <span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span>
+    </div>
+    <h1 class="hero display">나의 성격, 6글자로 압축하면?</h1>
+    <p class="hero-sub">MBTI로는 부족해. 눈치, 돌파력까지 더해서 더 세밀하게 쪼갠 <b>64가지 유형</b> 테스트.</p>
+    <div class="axis-chips" id="axis-chips">
+      <button class="chip" onclick="toggleAxis('EI', this)"><b>E</b>/I 외향·내향</button>
+      <button class="chip" onclick="toggleAxis('SN', this)"><b>S</b>/N 감각·직관</button>
+      <button class="chip" onclick="toggleAxis('TF', this)"><b>T</b>/F 사고·감정</button>
+      <button class="chip" onclick="toggleAxis('JP', this)"><b>J</b>/P 계획·즉흥</button>
+      <button class="chip" onclick="toggleAxis('BA', this)"><b>B</b>/A 돌파·회피</button>
+      <button class="chip" onclick="toggleAxis('QM', this)"><b>Q</b>/M 눈치·마이웨이</button>
+    </div>
+    <div class="axis-detail" id="axis-detail"></div>
+    <button class="btn btn-primary" onclick="goTo('screen-length')">시작하기</button>
+  </section>
+
+  <!-- ===================== LENGTH SELECT ===================== -->
+  <section id="screen-length" class="screen">
+    <div class="eyebrow">STEP 1 / 2</div>
+    <h2 class="display">몇 문제 풀래?</h2>
+    <p class="hero-sub">길게 할수록 결과가 더 정확해져요.</p>
+
+    <div class="len-option" data-len="short" onclick="selectLength('short')">
+      <div>
+        <div class="len-name">짧게</div>
+        <div class="len-desc">축당 2문제 · 핵심만 빠르게</div>
+      </div>
+      <div class="len-count">12문항</div>
+    </div>
+    <div class="len-option" data-len="standard" onclick="selectLength('standard')">
+      <div>
+        <div class="len-name">표준</div>
+        <div class="len-desc">축당 6문제 · 밸런스 좋음</div>
+      </div>
+      <div class="len-count">36문항</div>
+    </div>
+    <div class="len-option" data-len="detail" onclick="selectLength('detail')">
+      <div>
+        <div class="len-name">상세</div>
+        <div class="len-desc">축당 20문제 · 풀세트, 가장 정확함</div>
+      </div>
+      <div class="len-count">120문항</div>
+    </div>
+
+    <button class="btn btn-primary" style="margin-top:10px;" onclick="startQuiz()">이 길이로 시작</button>
+    <button class="btn btn-ghost" onclick="goTo('screen-intro')">뒤로</button>
+  </section>
+
+  <!-- ===================== QUIZ ===================== -->
+  <section id="screen-quiz" class="screen">
+    <div class="progress-wrap">
+      <button class="back-btn" id="back-btn" onclick="goBack()">←</button>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="progress-label" id="progress-label">1 / 12</div>
+    </div>
+    <div class="axis-tag" id="axis-tag">E / I</div>
+    <p class="q-text" id="q-text">질문 텍스트</p>
+    <button class="choice" id="choice-a" onclick="answer('a')"></button>
+    <button class="choice" id="choice-b" onclick="answer('b')"></button>
+  </section>
+
+  <!-- ===================== LOADING ===================== -->
+  <section id="screen-loading" class="screen">
+    <div class="eyebrow">분석 중...</div>
+    <div class="spin-code mono" id="spin-code">??????</div>
+    <p class="hero-sub">120개 조합 중 너의 유형을 찾는 중</p>
+  </section>
+
+  <!-- ===================== RESULT ===================== -->
+  <section id="screen-result" class="screen">
+    <div class="eyebrow">RESULT</div>
+    <div class="group-badge" id="group-badge">
+      <div class="group-emoji" id="group-emoji">🦊</div>
+      <div class="group-info">
+        <div class="group-label mono" id="group-label">GROUP</div>
+        <div class="group-name display" id="group-name">자유영혼형</div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="rarity-badge" id="res-rarity">희귀도 —</div>
+      <div class="code-big mono" id="res-code">ENTJ<span class="dash-part">-BQ</span></div>
+      <div class="type-name" id="res-name">유형 이름</div>
+      <p class="type-desc" id="res-desc">설명</p>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">닮은 동물</div><div class="stat-value" id="res-animal">—</div></div>
+        <div class="stat-box"><div class="stat-label">캐릭터 유형</div><div class="stat-value" id="res-char">—</div></div>
+        <div class="stat-box full"><div class="stat-label">어울리는 직업 분야</div><div class="stat-value" id="res-job">—</div></div>
+        <div class="stat-box full"><div class="stat-label">최고 궁합</div><div class="stat-value" id="res-best">—</div></div>
+        <div class="stat-box full"><div class="stat-label">주의 궁합</div><div class="stat-value" id="res-worst">—</div></div>
+      </div>
+    </div>
+
+    <div class="section-title">6개 축 분석</div>
+    <div class="axis-breakdown" id="axis-breakdown"></div>
+
+    <div class="section-title">팩폭 타임 💥</div>
+    <div class="roast-box" id="roast-box"></div>
+
+    <button class="btn btn-primary" onclick="location.reload()">다시 테스트하기</button>
+    <p class="share-hint">스크린샷 찍어서 스토리에 공유해봐 📸</p>
+  </section>
+
+</div>
+
+<script>
+/* ============================================================
+   1. 문항 데이터 (축 6개 x 20문항 = 120문항)
+   ============================================================ */
+const AXES = [
+  {id:'EI', a:'E', b:'I', label:'외향적 · 내향적', name:'E/I'},
+  {id:'SN', a:'S', b:'N', label:'감각적 · 직관적', name:'S/N'},
+  {id:'TF', a:'T', b:'F', label:'사고적 · 감정적', name:'T/F'},
+  {id:'JP', a:'J', b:'P', label:'계획적 · 즉흥적', name:'J/P'},
+  {id:'BA', a:'B', b:'A', label:'돌파적 · 회피적', name:'B/A'},
+  {id:'QM', a:'Q', b:'M', label:'눈치적 · 마이웨이적', name:'Q/M'},
+];
+
+const AXIS_DESC = {
+  EI: '사람들과 함께 있을 때 에너지가 채워지면 <b>E(외향적)</b>, 혼자만의 시간에서 에너지가 채워지면 <b>I(내향적)</b>이에요.',
+  SN: '눈앞의 사실과 경험 그대로를 받아들이면 <b>S(감각적)</b>, 숨은 의미나 가능성을 먼저 떠올리면 <b>N(직관적)</b>이에요.',
+  TF: '기준과 논리로 판단하면 <b>T(사고적)</b>, 사람의 감정과 관계를 먼저 고려하면 <b>F(감정적)</b>이에요.',
+  JP: '미리 계획하고 움직이는 게 편하면 <b>J(계획적)</b>, 그때그때 즉흥적으로 움직이는 게 편하면 <b>P(즉흥적)</b>이에요.',
+  BA: '문제나 갈등이 생기면 정면으로 부딪히면 <b>B(돌파적)</b>, 최대한 부딪히지 않고 넘어가면 <b>A(회피적)</b>이에요.',
+  QM: '분위기와 상황을 읽고 맞추면 <b>Q(눈치적)</b>, 분위기보다 내 기준과 페이스를 따르면 <b>M(마이웨이적)</b>이에요.',
+};
+
+function toggleAxis(axisId, btn){
+  const detail = document.getElementById('axis-detail');
+  const wasActive = btn.classList.contains('active');
+  document.querySelectorAll('#axis-chips .chip').forEach(c=>c.classList.remove('active'));
+  if(wasActive){
+    detail.classList.remove('open');
+    detail.innerHTML = '';
+    return;
+  }
+  btn.classList.add('active');
+  const ax = AXES.find(a=>a.id===axisId);
+  detail.innerHTML = `<div class="axis-detail-inner"><div class="ad-title mono">${ax.name} · ${ax.label}</div><div class="ad-body">${AXIS_DESC[axisId]}</div></div>`;
+  detail.classList.add('open');
+}
+
+
+const QUESTIONS = {
+EI:[
+{lv:1,t:"쉬는 시간에 친구가 옆에 없으면 나는?",a:"다른 반 친구나 주변 사람한테 말 걸어봄",b:"그냥 혼자 폰 보면서 쉼"},
+{lv:1,t:"버스에서 아는 친구를 발견했다.",a:"바로 가서 “야ㅋㅋ” 하고 앉음",b:"눈 마주치면 가볍게 인사만 함"},
+{lv:1,t:"친구가 단체 채팅방에 웃긴 사진을 올렸다.",a:"바로 리액션하고 한마디 보탬",b:"웃기긴 한데 그냥 이모티콘만 누름"},
+{lv:1,t:"수업 중 짝이랑 자유롭게 이야기해도 된다고 한다.",a:"먼저 말 걸어서 이야기 시작",b:"상대가 먼저 말 걸어주길 기다림"},
+{lv:2,t:"학원에 새로 온 학생이 옆자리에 앉았다.",a:"“너 이름 뭐야?” 하고 먼저 물어봄",b:"굳이 먼저 말 걸지는 않음"},
+{lv:2,t:"친구들이 갑자기 노래방에 가자고 한다.",a:"“콜ㅋㅋ 가자”",b:"오늘은 좀 피곤해서 집에 가고 싶음"},
+{lv:2,t:"모르는 사람이 많은 동아리에 처음 들어갔다.",a:"여러 사람에게 먼저 인사함",b:"누가 먼저 다가오면 그때 친해짐"},
+{lv:2,t:"친구들과 놀다가 대화가 끊겼다.",a:"새로운 주제를 바로 꺼냄",b:"잠깐 조용해져도 별로 신경 안 씀"},
+{lv:2,t:"발표가 끝나고 질문 시간이 시작됐다.",a:"궁금한 게 있으면 바로 손 듦",b:"다른 사람이 질문하는 걸 먼저 봄"},
+{lv:3,t:"여행지에서 길을 잘못 들었다. 주변에 모르는 사람이 많다.",a:"지나가는 사람에게 바로 물어봄",b:"지도 앱으로 최대한 혼자 해결함"},
+{lv:3,t:"반 전체가 참여하는 게임에서 진행자가 참가자를 찾는다.",a:"“저요ㅋㅋ” 하고 손 듦",b:"최대한 눈에 안 띄게 있음"},
+{lv:3,t:"친한 친구가 아닌 사람에게 갑자기 전화가 왔다.",a:"일단 받음",b:"무슨 일인지 문자부터 확인함"},
+{lv:3,t:"새로운 모임에 혼자 참가했다.",a:"모르는 사람들 사이에 먼저 섞임",b:"혼자 있어도 괜찮아서 조용히 있음"},
+{lv:3,t:"하루 종일 혼자 있었는데 저녁에 약속이 잡혔다.",a:"오히려 사람 만나고 싶음",b:"그냥 오늘은 혼자 있고 싶음"},
+{lv:3,t:"친구들이 갑자기 집 앞까지 찾아왔다.",a:"“뭐야ㅋㅋ 들어와!”",b:"갑작스러운 방문이라 조금 부담스러움"},
+{lv:3,t:"처음 만난 사람과 둘만 엘리베이터에 탔다.",a:"가벼운 말이라도 걸 수 있음",b:"조용히 층수만 기다림"},
+{lv:1,t:"단체 사진을 찍고 바로 헤어지는 상황이다.",a:"“한 장 더 찍자ㅋㅋ”",b:"한 장이면 충분함"},
+{lv:2,t:"친구가 “주말에 사람들 많이 모이는 곳 갈래?”라고 한다.",a:"사람 많으면 더 재밌지ㅋㅋ",b:"조용한 곳이 더 좋음"},
+{lv:3,t:"모르는 사람들과 하루 동안 같이 활동해야 한다.",a:"금방 친해질 것 같음",b:"끝날 때까지 혼자 있는 게 편할 것 같음"},
+{lv:3,t:"친한 친구들과 놀고 집에 돌아왔다.",a:"아직 더 놀고 싶은 느낌",b:"이제 혼자 쉬고 싶은 느낌"},
+],
+SN:[
+{lv:1,t:"친구가 여행 다녀온 사진을 보여준다.",a:"“여기 어디야? 몇 시간 걸렸어?”",b:"“여기서 이런 일이 있었을 것 같은데?”"},
+{lv:1,t:"새 게임을 처음 켰다.",a:"튜토리얼부터 차근차근 봄",b:"일단 이것저것 눌러보면서 감 잡음"},
+{lv:1,t:"친구가 새로 산 신발을 보여준다.",a:"“얼마야? 어디서 샀어?”",b:"“이거 너랑 잘 어울리는 듯ㅋㅋ”"},
+{lv:1,t:"선생님이 수행평가 주제를 설명한다.",a:"제출 날짜와 조건부터 확인",b:"어떤 식으로 만들지 아이디어부터 생각"},
+{lv:2,t:"친구가 어제 있었던 일을 이야기한다.",a:"실제로 있었던 순서대로 듣는 편",b:"이야기 속 숨은 의미나 이유를 생각함"},
+{lv:2,t:"방을 새롭게 꾸미려고 한다.",a:"실제 방 크기와 필요한 물건부터 확인",b:"머릿속으로 전체 분위기를 먼저 상상"},
+{lv:2,t:"새로운 음식이 메뉴에 등장했다.",a:"재료가 뭔지 확인하고 주문",b:"이름만 보고 어떤 맛일지 상상"},
+{lv:2,t:"친구가 “우리 반에 뭔가 이상한 일이 있어”라고 한다.",a:"“구체적으로 뭔데?”",b:"여러 가능성을 머릿속에서 추리함"},
+{lv:2,t:"학교에서 새로운 행사를 한다고 한다.",a:"언제, 어디서, 뭘 하는지 확인",b:"어떤 재미있는 일이 생길지 상상"},
+{lv:3,t:"친구가 갑자기 “내 인생이 완전 바뀔 것 같아”라고 한다.",a:"“무슨 일이 있었는데?”",b:"앞으로 어떻게 될지 여러 시나리오를 생각"},
+{lv:3,t:"영화 결말이 열린 결말로 끝났다.",a:"“그래서 결국 어떻게 된 건데?”",b:"내가 생각한 결말을 만들어봄"},
+{lv:3,t:"갑자기 하루 동안 아무 계획도 없어졌다.",a:"지금 할 수 있는 현실적인 일을 찾음",b:"평소 못 해본 새로운 걸 상상함"},
+{lv:3,t:"친구가 새로운 발명품 아이디어를 냈다.",a:"“그거 실제로 만들 수 있어?”부터 생각",b:"“그걸 더 발전시키면 이런 것도 가능하겠다!”"},
+{lv:3,t:"학교에서 미래 직업 체험을 한다.",a:"실제로 어떤 일을 하는지 알아봄",b:"미래에는 어떤 직업이 생길지 상상"},
+{lv:1,t:"친구가 맛집을 추천했다.",a:"메뉴와 가격부터 찾아봄",b:"“거기 분위기 좋겠다”부터 생각"},
+{lv:2,t:"선생님이 자유 주제로 발표하라고 한다.",a:"내가 실제로 잘 아는 주제를 고름",b:"평소 생각해본 독특한 주제를 고름"},
+{lv:2,t:"친구가 여행 계획을 짜고 있다.",a:"이동시간과 장소부터 확인",b:"여행하면서 할 재미있는 일을 먼저 상상"},
+{lv:1,t:"새로운 앱을 다운받았다.",a:"기능을 하나씩 직접 확인",b:"이것저것 눌러보며 어떤 앱인지 추측"},
+{lv:3,t:"누군가 “10년 뒤 세상이 완전히 달라질 거야”라고 한다.",a:"“구체적으로 뭐가 달라지는데?”",b:"10년 뒤 모습을 머릿속으로 그려봄"},
+{lv:3,t:"친구가 꿈 이야기를 한다.",a:"“그래서 실제로 뭘 할 건데?”",b:"“그 꿈 이루면 이런 삶일 것 같다”라고 상상"},
+],
+TF:[
+{lv:1,t:"친구가 새로 산 옷을 보여준다.",a:"부족한 점이 있으면 솔직히 말함",b:"일단 잘 어울리는 점부터 말함"},
+{lv:1,t:"친구가 시험 점수를 자랑한다.",a:"“몇 문제 틀렸는데?”",b:"“오 잘했는데ㅋㅋ 축하해!”"},
+{lv:1,t:"친구가 고민을 털어놓는다.",a:"해결 방법부터 생각함",b:"친구 기분부터 살핌"},
+{lv:1,t:"팀원이 실수했다.",a:"뭐가 잘못됐는지 바로 확인",b:"“괜찮아?”부터 물어봄"},
+{lv:2,t:"친구가 약속시간에 30분 늦었다.",a:"왜 늦었는지 이유를 따져봄",b:"일단 무슨 일이 있었는지 걱정함"},
+{lv:2,t:"친구와 여행 장소를 두고 의견이 갈렸다.",a:"장단점을 비교해서 결정",b:"서로 원하는 걸 최대한 맞춤"},
+{lv:2,t:"단체 과제에서 의견 충돌이 생겼다.",a:"더 효율적인 의견을 선택",b:"모두가 납득할 수 있는 의견을 찾음"},
+{lv:2,t:"친구가 틀린 정보를 자신 있게 말한다.",a:"바로 “그거 아닌데?”라고 말함",b:"분위기 보고 부드럽게 알려줌"},
+{lv:2,t:"친구가 시험을 망치고 “나 진짜 바보인가 봐”라고 한다.",a:"틀린 부분을 같이 분석해줌",b:"“아냐ㅠㅠ 누구나 그럴 수 있어”라고 해줌"},
+{lv:3,t:"친구가 약속을 여러 번 어겼다.",a:"앞으로 어떻게 할지 확실하게 말함",b:"친구 사정을 생각해서 한 번 더 이해해봄"},
+{lv:3,t:"누군가 단체 채팅방에서 실수했다.",a:"잘못된 부분을 정확히 지적함",b:"공개적으로 지적하면 민망할 것 같아 조심함"},
+{lv:3,t:"친구가 나에 대한 이상한 소문을 퍼뜨렸다.",a:"“왜 그런 말을 했어?”라고 직접 확인함",b:"친구가 왜 그런 행동을 했는지 먼저 생각함"},
+{lv:3,t:"팀원 한 명이 일을 거의 하지 않았다.",a:"역할 분담대로 했는지 따짐",b:"개인적인 사정이 있었는지 먼저 물어봄"},
+{lv:3,t:"친구가 잘못을 했지만 크게 후회하고 있다.",a:"잘못은 잘못이라고 말함",b:"너무 몰아붙이지 않고 위로해줌"},
+{lv:1,t:"친구가 내 선택을 이해하지 못한다.",a:"이유와 논리를 설명함",b:"“그럴 수도 있지” 하고 넘어감"},
+{lv:2,t:"친구가 고민 상담을 해왔다.",a:"해결책 3개 정도 바로 제시",b:"일단 친구가 하고 싶은 말을 다 듣기"},
+{lv:2,t:"선생님이 팀원을 한 명 정해야 한다고 한다.",a:"가장 잘하는 사람을 선택",b:"하고 싶은 사람에게 기회를 줌"},
+{lv:3,t:"친구가 다른 친구와 싸웠는데 둘 다 자기 편을 들어달라고 한다.",a:"누가 잘못했는지 판단해서 말함",b:"둘 다 상처받지 않게 중재함"},
+{lv:3,t:"단체 활동에서 한 명 때문에 전체 결과가 안 좋아졌다.",a:"문제의 원인을 정확히 짚음",b:"그 사람을 너무 몰아세우지 않도록 조심함"},
+{lv:2,t:"친구가 내 발표를 평가해달라고 한다.",a:"부족한 점까지 솔직하게 말함",b:"기분 상하지 않도록 좋은 점 위주"},
+],
+JP:[
+{lv:1,t:"친구랑 주말에 놀기로 했는데 아직 아무것도 안 정했다. 나는?",a:"“일단 몇 시에 어디서 만날지 정하자”",b:"“그냥 만나서 그때 정하면 되지ㅋㅋ”"},
+{lv:1,t:"학교에서 다음 주까지 제출해야 하는 과제가 생겼다. 나는?",a:"오늘부터 조금씩 해놓음",b:"“아직 일주일이나 남았는데?” 하고 미룸"},
+{lv:1,t:"친구들이랑 영화 보러 가기로 했다. 나는?",a:"영화랑 시간까지 미리 골라놓음",b:"극장 가서 뭐 볼지 정해도 상관없음"},
+{lv:1,t:"방학 때 뭐 할지 생각 중이다. 나는?",a:"날짜별로 대충이라도 계획을 짬",b:"하고 싶은 것 몇 개만 생각해둠"},
+{lv:1,t:"여행 가기 전날이다. 나는?",a:"준비물 체크하면서 하나씩 챙김",b:"필요한 것만 대충 가방에 넣음ㅋㅋ"},
+{lv:1,t:"친구가 “오늘 갑자기 만나자!”라고 한다. 나는?",a:"갑작스러운 일정이라 조금 당황함",b:"“ㅇㅋㅋㅋ 언제 어디서?”"},
+{lv:1,t:"시험까지 2주 남았다. 나는?",a:"과목별로 언제 공부할지 정해둠",b:"아직 시간 많으니까 일단 놀음"},
+{lv:2,t:"여행을 가는데 친구가 “우리 어디 갈지는 현장에서 정하자”고 한다. 나는?",a:"“그래도 주요 일정은 정해놓자”",b:"“오 그게 더 재밌겠다ㅋㅋ”"},
+{lv:2,t:"발표가 일주일 뒤인데 준비를 아직 하나도 안 했다. 나는?",a:"오늘부터 준비해서 미리 끝내려고 함",b:"마감 가까워지면 집중해서 하면 된다고 생각함"},
+{lv:2,t:"친구와 만나기로 했는데 갑자기 친구가 시간을 바꾸자고 한다.",a:"“잠깐만, 내 일정 다시 봐야 돼”",b:"“ㅇㅋ 바꾸자ㅋㅋ”"},
+{lv:2,t:"주말에 하루 종일 시간이 비었다. 나는?",a:"뭐 할지 미리 정해놓고 움직임",b:"그날 기분 따라 하고 싶은 걸 함"},
+{lv:2,t:"단체 과제에서 할 일이 여러 개 생겼다. 나는?",a:"역할이랑 순서를 먼저 정리함",b:"일단 눈앞에 있는 것부터 처리함"},
+{lv:2,t:"친구들이 여행 계획을 갑자기 바꾸자고 한다. 나는?",a:"“원래 계획부터 다시 정리하자”",b:"“새로운 것도 괜찮은데?ㅋㅋ”"},
+{lv:2,t:"학교 축제에서 하루 동안 해야 할 일이 많다. 나는?",a:"시간표처럼 순서를 정해둠",b:"그때그때 상황 보면서 움직임"},
+{lv:3,t:"중요한 시험 전날 친구가 갑자기 놀자고 한다. 나는?",a:"“미안ㅋㅋ 오늘은 계획대로 공부해야 함”",b:"“잠깐 놀고 밤에 몰아서 하지 뭐”"},
+{lv:3,t:"여행 당일 아침에 친구가 “오늘 아무 계획 없이 돌아다니자”고 한다.",a:"“아니 어디 갈지는 정해야 하지 않나…?”",b:"“오히려 좋아ㅋㅋ 가자”"},
+{lv:3,t:"발표 10분 전인데 친구가 발표 순서를 바꾸자고 한다.",a:"“지금 바꾸면 너무 위험한데…”",b:"“뭐 어때ㅋㅋ 한번 해보자”"},
+{lv:3,t:"하루 동안 갑자기 모든 일정이 취소됐다.",a:"“오늘 뭐 할지 다시 정해야겠다”",b:"“개꿀ㅋㅋ 아무거나 하면서 보내야지”"},
+{lv:3,t:"친구가 약속 30분 전에 “오늘 뭐 할지는 만나서 정하자”고 한다.",a:"이미 정해둔 계획대로 하는 게 편함",b:"즉흥적으로 정하는 것도 완전 가능함"},
+{lv:3,t:"수행평가, 시험, 동아리 일정이 한꺼번에 몰렸다. 나는?",a:"마감일 순서대로 싹 정리해서 계획표 만듦",b:"급한 것부터 그때그때 처리함"},
+],
+BA:[
+{lv:1,t:"친구가 내 말을 완전히 다르게 이해했다. 나는?",a:"“아니ㅋㅋ 내 말은 그게 아니라…” 하고 바로 설명함",b:"굳이 설명하기 귀찮아서 그냥 넘어감"},
+{lv:1,t:"친구가 내 자리에 아무렇지 않게 앉아 있다. 나는?",a:"“야 거기 내 자리인데ㅋㅋ”라고 말함",b:"그냥 다른 자리에 앉음"},
+{lv:1,t:"단체채팅에서 내가 낸 의견이 아무 반응 없이 묻혔다. 나는?",a:"한 번 더 “근데 이 방법은 어때?” 하고 말함",b:"아무도 반응 없으면 그냥 넘어감"},
+{lv:1,t:"친구가 장난으로 내 물건을 가져갔다. 나는?",a:"“야ㅋㅋ 그거 내놔” 하고 바로 돌려받음",b:"알아서 돌려주겠지 하고 기다림"},
+{lv:1,t:"게임에서 상대가 계속 나를 도발한다. 나는?",a:"“뭐하냐ㅋㅋ” 하고 한마디 받아침",b:"그냥 무시하고 게임에 집중함"},
+{lv:1,t:"친구가 약속시간보다 조금 늦었다. 나는?",a:"“왜 늦었어?” 하고 이유를 물어봄",b:"그냥 기다리다가 넘어감"},
+{lv:1,t:"조별 과제에서 내 의견이 별로라는 말을 들었다. 나는?",a:"“왜 별로야?” 하고 이유를 물어봄",b:"다른 의견으로 그냥 따라감"},
+{lv:2,t:"누군가 내 앞에서 새치기를 했다. 나는?",a:"“저 먼저 있었는데요”라고 말함",b:"그냥 뒤에서 기다림"},
+{lv:2,t:"조별 과제에서 일이 한쪽으로 너무 몰렸다. 나는?",a:"“역할 다시 나누자”고 말함",b:"그냥 내가 조금 더 하고 끝냄"},
+{lv:2,t:"친구가 나에 대한 이상한 소문을 퍼뜨렸다는 걸 알았다.",a:"직접 찾아가서 무슨 말인지 물어봄",b:"굳이 대응하지 않고 거리를 둠"},
+{lv:2,t:"선생님이 내 상황을 잘못 알고 혼냈다. 나는?",a:"“선생님, 그건 제가 한 게 아니에요”라고 설명함",b:"일단 혼나고 나중에 상황이 풀리길 기다림"},
+{lv:2,t:"친구가 내 물건을 망가뜨렸는데 미안하다는 말도 없다.",a:"어떻게 할 건지 직접 물어봄",b:"그냥 넘어가고 다음부터 조심함"},
+{lv:2,t:"단체활동에서 계속 한 친구가 내 의견을 끊는다.",a:"“잠깐만, 내 얘기도 끝까지 들어줘”라고 말함",b:"그냥 다른 사람 얘기를 듣고 넘어감"},
+{lv:2,t:"친구와 오해가 생겨서 서로 어색해졌다.",a:"먼저 연락해서 풀려고 함",b:"시간이 지나면 자연스럽게 괜찮아질 거라고 생각함"},
+{lv:3,t:"친구가 계속 나에게 무례하게 말한다.",a:"“그런 식으로 말하는 건 싫어”라고 직접 말함",b:"굳이 싸우지 않고 그 친구와 거리를 둠"},
+{lv:3,t:"내가 잘못하지 않았는데 단체에서 내 잘못이라고 몰아간다.",a:"사실관계를 하나씩 설명하면서 바로잡음",b:"괜히 더 커질 것 같아서 조용히 있음"},
+{lv:3,t:"부당한 규칙 때문에 내가 계속 손해를 보고 있다.",a:"왜 이런 규칙인지 따져보고 바꿀 방법을 찾음",b:"규칙이 그렇다면 그냥 따름"},
+{lv:3,t:"친구가 내 허락 없이 내 SNS에 이상한 사진을 올렸다.",a:"바로 내려달라고 이야기함",b:"크게 문제 만들기 싫어서 그냥 둠"},
+{lv:3,t:"단체에서 아무도 문제를 제기하지 않지만 나는 명백히 이상하다고 느낀다.",a:"“잠깐, 이건 좀 이상한데?” 하고 말함",b:"굳이 나서지 않고 상황을 지켜봄"},
+{lv:3,t:"중요한 일을 앞두고 누군가 계속 내 의견을 무시한다.",a:"끝까지 내 의견을 설명하고 결정에 참여함",b:"그냥 그 사람이 원하는 대로 하게 둠"},
+],
+QM:[
+{lv:1,t:"친구들이 다 조용히 있는데 갑자기 웃긴 얘기가 생각났다. 나는?",a:"지금 말해도 되는 분위기인지 먼저 봄",b:"그냥 “야ㅋㅋ 갑자기 생각났는데” 하고 말함"},
+{lv:1,t:"단체사진을 찍는데 다들 같은 포즈를 하고 있다.",a:"나도 비슷하게 포즈를 맞춤",b:"나는 내가 하고 싶은 포즈로 찍음"},
+{lv:1,t:"친구들이 다 별로라고 하는 메뉴가 내가 먹고 싶은 메뉴다.",a:"“그럼 다른 거 먹자ㅋㅋ” 하고 맞춰줌",b:"“난 이거 먹을 건데?” 하고 주문함"},
+{lv:1,t:"단체채팅방이 갑자기 진지한 분위기가 됐다.",a:"쓰려던 장난을 일단 멈춤",b:"평소처럼 그냥 장난침"},
+{lv:1,t:"친구들이 다 사진 찍기 싫어하는 분위기다.",a:"나도 굳이 찍자고 하지 않음",b:"난 찍고 싶으면 그냥 찍음"},
+{lv:1,t:"반 친구들이 다 같은 유행어를 쓰고 있다.",a:"상황에 맞을 때 나도 같이 씀",b:"유행하든 말든 내가 쓰고 싶은 말 씀"},
+{lv:1,t:"친구들이 조용한 카페에서 공부하자고 한다.",a:"분위기에 맞춰 조용히 공부함",b:"난 중간중간 말하면서 공부함"},
+{lv:2,t:"친구들이 갑자기 계획을 바꿨는데 나는 원래 계획이 더 좋다.",a:"다수가 원하는 쪽으로 맞춰줌",b:"“난 원래대로 할래”라고 말함"},
+{lv:2,t:"단체활동에서 모두가 한 가지 방법으로 하자고 한다.",a:"다른 방법이 있어도 일단 맞춰줌",b:"더 좋은 방법이면 내 방식대로 하자고 함"},
+{lv:2,t:"친구가 기분이 안 좋아 보이는데 아무 말도 안 한다.",a:"괜히 건드리지 않으려고 조심함",b:"말하지 않았으니 평소처럼 행동함"},
+{lv:2,t:"단체채팅에서 모두가 한 의견에 동의하고 있다. 그런데 나는 반대다.",a:"분위기를 보고 말할지 고민함",b:"반대면 그냥 “근데 난 아닌 것 같은데?”라고 말함"},
+{lv:2,t:"친구들이 다 집에 가려고 하는데 나는 더 놀고 싶다.",a:"분위기 보고 같이 집에 감",b:"나는 더 놀고 싶으면 더 놀음"},
+{lv:2,t:"모임에서 갑자기 사람들이 조용해졌다.",a:"“뭔가 분위기 이상한가?” 하고 살핌",b:"그냥 조용한가 보다 하고 내 할 거 함"},
+{lv:2,t:"모두가 재밌다고 하는 콘텐츠가 나는 별로다.",a:"굳이 분위기 깨지 않게 적당히 맞춰줌",b:"“난 별로인데ㅋㅋ”라고 솔직히 말함"},
+{lv:3,t:"친구들이 다 화난 분위기인데 나는 아무렇지 않다.",a:"분위기 보고 행동을 조심함",b:"나는 괜찮으니까 평소처럼 행동함"},
+{lv:3,t:"단체에서 특정 친구를 다들 칭찬하고 있다.",a:"나도 같이 칭찬하면서 분위기를 맞춤",b:"굳이 분위기에 맞춰 말하지 않음"},
+{lv:3,t:"내가 하고 싶은 말이 지금 분위기와 완전히 반대다.",a:"일단 분위기를 보고 나중에 말함",b:"그래도 말하고 싶으면 바로 말함"},
+{lv:3,t:"친구들이 다 같은 스타일로 옷을 입고 왔다.",a:"나도 어느 정도 분위기에 맞춤",b:"옷은 그냥 내가 입고 싶은 대로 입음"},
+{lv:3,t:"단체 여행에서 모두가 가고 싶은 곳과 내가 가고 싶은 곳이 다르다.",a:"다수가 원하는 곳으로 따라감",b:"“나는 여기 가고 싶은데”라고 내 의견을 밀어봄"},
+{lv:3,t:"모임에서 사람들이 나 때문에 불편해하는 것 같은 느낌이 든다.",a:"표정과 분위기를 살피면서 행동을 조절함",b:"직접 말해주지 않았다면 평소대로 행동함"},
+]
+};
+
+/* ============================================================
+   2. 결과 콘텐츠 데이터베이스 (조합형)
+   ============================================================ */
+// 각 letter의 대략적 출현 비중(%) — 궁합/희귀도 계산용 (임의 추정치, 재미 요소)
+const WEIGHT = { E:58,I:42, S:62,N:38, F:53,T:47, J:52,P:48, A:60,B:40, Q:57,M:43 };
+
+// EI+BA 조합 → 동물
+const ANIMAL_MAP = {
+  'E-B':'사자','E-A':'골든리트리버','I-B':'여우','I-A':'고양이'
+};
+// SN+TF 조합 → 어울리는 직업 분야
+const JOB_MAP = {
+  'S-T':'현실 문제 해결형 (엔지니어, 회계사, 의료직 등)',
+  'S-F':'사람을 돌보는 실무형 (교사, 간호사, 서비스직 등)',
+  'N-T':'전략·설계형 (개발자, 컨설턴트, 기획자 등)',
+  'N-F':'창작·공감형 (작가, 디자이너, 상담가 등)'
+};
+// JP+QM 조합 → 캐릭터 유형 (실존 인물 대신 아키타입으로 표현)
+const CHAR_MAP = {
+  'J-Q':'반에서 총무 맡는 모범생 캐릭터',
+  'J-M':'소신 있게 밀어붙이는 실행가 캐릭터',
+  'P-Q':'분위기 살리는 인싸 캐릭터',
+  'P-M':'예측불가 자유영혼 캐릭터'
+};
+// JP+QM 조합 → 4대 그룹 (오리지널 대분류, 16personalities와 무관)
+const GROUP_MAP = {
+  'J-Q':{ emoji:'🦉', name:'전략가형', label:'THE STRATEGIST' },
+  'J-M':{ emoji:'🦁', name:'행동대장형', label:'THE COMMANDER' },
+  'P-Q':{ emoji:'🦋', name:'분위기메이커형', label:'THE CROWD-PLEASER' },
+  'P-M':{ emoji:'🦊', name:'자유영혼형', label:'THE FREE SPIRIT' },
+};
+// 각 letter별 팩폭 한 줄 (재미용, 너무 세게는 X)
+const ROAST_MAP = {
+  E:'사람 없으면 심심해 죽으면서 혼자 있고 싶다는 말은 또 잘하지.',
+  I:'집이 최고라면서 밖에서 놀 때는 세상 누구보다 신나 보이는 거 알아?',
+  S:'“현실적으로 생각하자”면서 정작 제일 중요한 순간엔 감으로 결정하잖아.',
+  N:'상상은 세계관급인데 정작 실행은 반도 안 끝난 적 많지.',
+  T:'위로해달라는 사람한테 해결책부터 던지고 “왜 화났지?” 하는 타입.',
+  F:'다 이해해준다면서 뒤에서 제일 오래 서운해하는 것도 너야.',
+  J:'계획표는 완벽한데 그대로 지킨 적은 몇 번 없잖아.',
+  P:'“일단 하면서 생각하자”던 그 계획, 결국 마감 전날 몰아서 했지.',
+  B:'할 말은 해야 직성이 풀리는데, 그러고 나서 뒷수습은 늘 남 일.',
+  A:'싸우기 싫어서 참는다면서 스트레스는 결국 혼자 다 짊어지고 있지.',
+  Q:'분위기 맞추다가 정작 내가 뭘 원했는지 까먹은 적, 한두 번 아니지?',
+  M:'마이웨이도 좋은데, 가끔 주변 반응 좀 살피면 훨씬 편할 텐데.',
+};
+// EI+TF → 한 줄 설명 재료
+const DESC_MAP = {
+  'E-T':'사람들 사이에서 에너지를 얻지만 판단은 냉정하게 하는 편이에요.',
+  'E-F':'사람들과 함께 있을 때 빛나고, 감정에도 예민하게 반응해요.',
+  'I-T':'혼자만의 시간에서 힘을 얻고, 상황을 논리적으로 분석해요.',
+  'I-F':'조용히 관찰하지만 마음속으로는 누구보다 섬세하게 느껴요.'
+};
+
+function keyOf(a,b){ return a+'-'+b; }
+
+function typeName(code6){
+  // code6: EI,SN,TF,JP,BA,QM 순서의 6글자
+  const [ei,sn,tf,jp,ba,qm] = code6.split('');
+  const animal = ANIMAL_MAP[keyOf(ei,ba)] || '너구리';
+  const flavor = (ba==='B'?'돌파':'회피') + ' · ' + (qm==='Q'?'눈치':'마이웨이');
+  return `${animal}같은 ${flavor}형`;
+}
+
+function computeResult(code6){
+  const [ei,sn,tf,jp,ba,qm] = code6.split('');
+  const animal = ANIMAL_MAP[keyOf(ei,ba)] || '너구리';
+  const job = JOB_MAP[keyOf(sn,tf)] || '다방면형';
+  const chara = CHAR_MAP[keyOf(jp,qm)] || '올라운더 캐릭터';
+  const desc1 = DESC_MAP[keyOf(ei,tf)] || '';
+  const desc2 = (ba==='B')
+    ? '문제가 생기면 정면으로 부딪혀서 해결하려는 타입이라 뒤끝이 없어요.'
+    : '갈등은 최대한 피하고 조용히 넘어가는 편이라 관계가 평화로워요.';
+  const desc3 = (qm==='Q')
+    ? '분위기 파악이 빨라서 눈치껏 행동을 조절할 줄 알아요.'
+    : '남 눈치보다 자기 기준이 뚜렷해서 흔들림이 적어요.';
+  const desc4 = (jp==='J')
+    ? '계획을 세워두는 편이라 예측 가능하고 안정적이에요.'
+    : '즉흥적으로 움직이는 걸 즐겨서 늘 재밌는 일이 따라와요.';
+  const desc = [desc1, desc4, desc2, desc3].filter(Boolean).join(' ');
+
+  // 희귀도 계산 (임의 가중치 기반, 재미 요소)
+  let prob = 1;
+  code6.split('').forEach(l => { prob *= (WEIGHT[l]||50)/100; });
+  const rarity = (prob*100);
+  let rarityLabel;
+  if(rarity < 0.8) rarityLabel = `LEGENDARY · 상위 ${rarity.toFixed(2)}%`;
+  else if(rarity < 2.2) rarityLabel = `RARE · 상위 ${rarity.toFixed(2)}%`;
+  else rarityLabel = `COMMON · 상위 ${rarity.toFixed(1)}%`;
+
+  // 궁합: 정반대(전부 반전) = 환상 궁합 / B,Q축만 반전 = 베스트프렌드
+  const flipAll = code6.split('').map(l=>{
+    const pair = {E:'I',I:'E',S:'N',N:'S',T:'F',F:'T',J:'P',P:'J',B:'A',A:'B',Q:'M',M:'Q'};
+    return pair[l];
+  }).join('');
+  const flipSome = code6.split('').map((l,idx)=>{
+    const pair = {B:'A',A:'B',Q:'M',M:'Q'};
+    return (idx===4||idx===5) ? l : l; // keep core, will customize below
+  });
+  // best: 핵심 4글자(MBTI부분) 동일 + 확장축 반대 -> 잘 통하지만 스타일 다른 궁합
+  const bestCode = ei+sn+tf+jp + (ba==='B'?'A':'B') + (qm==='Q'?'M':'Q');
+  const worstCode = flipAll;
+
+  // 그룹 + 팩폭 라인 구성 (B/A, Q/M, J/P 축 기준 — 가장 개성 강한 축 위주)
+  const group = GROUP_MAP[keyOf(jp,qm)] || {emoji:'🦝', name:'올라운더형', label:'THE ALLROUNDER'};
+  const roastLetters = [ba, qm, jp, (Math.random()<0.5?ei:tf)];
+  const roast = roastLetters.map(l=>ROAST_MAP[l]);
+
+  return {
+    code: `${ei}${sn}${tf}${jp}-${ba}${qm}`,
+    name: typeName(code6),
+    desc, animal, job, chara, rarityLabel, group, roast,
+    best: bestCode.slice(0,4)+'-'+bestCode.slice(4),
+    worst: worstCode.slice(0,4)+'-'+worstCode.slice(4),
+  };
+}
+
+/* ============================================================
+   3. 앱 로직
+   ============================================================ */
+const LEN_CONFIG = {
+  short:{perAxis:2, levels:[3,3]},      // 강함 위주 2개
+  standard:{perAxis:6, levels:[1,2,2,3,3,3]}, // 약1 중2 강3
+  detail:{perAxis:20, levels:null}      // 전부
+};
+
+let state = { length:null, queue:[], idx:0, scores:{}, history:[] };
+
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+// 인트로 슬롯머신 애니메이션
+(function slotAnim(){
+  const spans = document.querySelectorAll('#slot-anim span');
+  const pools = ['EI','SN','TF','JP','BA','QM'];
+  let ticks = 0;
+  const iv = setInterval(()=>{
+    spans.forEach((sp,i)=>{
+      const pool = pools[i];
+      sp.textContent = pool[Math.floor(Math.random()*2)];
+    });
+    ticks++;
+    if(ticks>18){ clearInterval(iv); }
+  },110);
+})();
+
+function selectLength(len){
+  document.querySelectorAll('.len-option').forEach(el=>el.classList.remove('selected'));
+  document.querySelector(`.len-option[data-len="${len}"]`).classList.add('selected');
+  state.length = len;
+}
+
+function buildQueue(){
+  const cfg = LEN_CONFIG[state.length];
+  let queue = [];
+  AXES.forEach(ax=>{
+    const pool = QUESTIONS[ax.id].map((q,i)=>({...q, axis:ax.id, idx:i}));
+    let chosen;
+    if(!cfg.levels){
+      chosen = pool;
+    } else {
+      chosen = [];
+      const byLevel = {1:pool.filter(q=>q.lv===1),2:pool.filter(q=>q.lv===2),3:pool.filter(q=>q.lv===3)};
+      const need = {};
+      cfg.levels.forEach(lv=> need[lv]=(need[lv]||0)+1 );
+      Object.keys(need).forEach(lv=>{
+        const shuffled = byLevel[lv].sort(()=>Math.random()-0.5);
+        chosen.push(...shuffled.slice(0, need[lv]));
+      });
+    }
+    queue.push(...chosen);
+  });
+  // 축 순서 유지하되 각 축 내부는 이미 랜덤 선택됨. 전체는 축 단위로 묶어서 보여줌(피로도 낮추기 위해 셔플하지 않음)
+  return queue;
+}
+
+function startQuiz(){
+  if(!state.length){ alert('문항 길이를 먼저 선택해줘!'); return; }
+  state.queue = buildQueue();
+  state.idx = 0;
+  state.scores = {};
+  state.history = [];
+  AXES.forEach(ax=>{ state.scores[ax.id] = {a:0,b:0}; });
+  goTo('screen-quiz');
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const q = state.queue[state.idx];
+  const ax = AXES.find(a=>a.id===q.axis);
+  document.getElementById('axis-tag').textContent = ax.name + ' · ' + ax.label;
+  document.getElementById('q-text').textContent = q.t;
+  document.getElementById('choice-a').textContent = q.a;
+  document.getElementById('choice-b').textContent = q.b;
+  const pct = Math.round((state.idx/state.queue.length)*100);
+  document.getElementById('progress-fill').style.width = pct+'%';
+  document.getElementById('progress-label').textContent = `${state.idx+1} / ${state.queue.length}`;
+  document.getElementById('back-btn').disabled = (state.idx === 0);
+}
+
+function answer(choice){
+  const q = state.queue[state.idx];
+  state.scores[q.axis][choice]++;
+  state.history.push({axis:q.axis, choice});
+  state.idx++;
+  if(state.idx >= state.queue.length){
+    finishQuiz();
+  } else {
+    renderQuestion();
+  }
+}
+
+function goBack(){
+  if(state.idx === 0) return;
+  state.idx--;
+  const prev = state.history.pop();
+  if(prev){ state.scores[prev.axis][prev.choice]--; }
+  renderQuestion();
+}
+
+function finishQuiz(){
+  goTo('screen-loading');
+  // 코드 계산
+  let code6 = '';
+  let axisPct = [];
+  AXES.forEach(ax=>{
+    const s = state.scores[ax.id];
+    const total = s.a + s.b;
+    const letter = s.a >= s.b ? ax.a : ax.b;
+    code6 += letter;
+    const winnerCount = Math.max(s.a,s.b);
+    const pct = total ? Math.round((winnerCount/total)*100) : 50;
+    axisPct.push({ax, letter, pct});
+  });
+
+  // 로딩 스핀 애니메이션 후 결과 표시
+  let ticks=0;
+  const pools = ['EI','SN','TF','JP','BA','QM'];
+  const spinEl = document.getElementById('spin-code');
+  const iv = setInterval(()=>{
+    let s='';
+    pools.forEach(p=> s+= p[Math.floor(Math.random()*2)]);
+    spinEl.textContent = s.slice(0,4)+'-'+s.slice(4);
+    ticks++;
+    if(ticks>14){
+      clearInterval(iv);
+      showResult(code6, axisPct);
+    }
+  },90);
+}
+
+function showResult(code6, axisPct){
+  const r = computeResult(code6);
+  document.getElementById('res-code').innerHTML = r.code.slice(0,4) + `<span class="dash-part">-${r.code.slice(5)}</span>`;
+  document.getElementById('res-name').textContent = r.name;
+  document.getElementById('res-desc').textContent = r.desc;
+  document.getElementById('res-rarity').textContent = r.rarityLabel;
+  document.getElementById('res-animal').textContent = r.animal;
+  document.getElementById('res-char').textContent = r.chara;
+  document.getElementById('res-job').textContent = r.job;
+  document.getElementById('res-best').textContent = r.best + ' 유형';
+  document.getElementById('res-worst').textContent = r.worst + ' 유형 (핵심 성향이 정반대라 서로 노력이 필요해요)';
+
+  document.getElementById('group-emoji').textContent = r.group.emoji;
+  document.getElementById('group-label').textContent = r.group.label;
+  document.getElementById('group-name').textContent = r.group.name;
+
+  const rb = document.getElementById('roast-box');
+  rb.innerHTML = '';
+  r.roast.forEach(line=>{
+    const p = document.createElement('p');
+    p.className = 'roast-line';
+    p.textContent = line;
+    rb.appendChild(p);
+  });
+
+  const bd = document.getElementById('axis-breakdown');
+  bd.innerHTML = '';
+  axisPct.forEach(({ax,letter,pct})=>{
+    const row = document.createElement('div');
+    row.className='axis-row';
+    row.innerHTML = `
+      <div class="axis-id mono">${ax.name}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+      <div class="axis-pct mono">${letter} ${pct}%</div>
+    `;
+    bd.appendChild(row);
+  });
+
+  goTo('screen-result');
+}
+</script>
+</body>
+</html>
